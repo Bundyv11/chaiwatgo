@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chaiwat Khongmueng</title>
+<meta name="description" content="Chaiwat Khongmueng, ETD Engineer at National Power Supply (NPS), Double A Power. Electrical Engineering, Chiang Mai University.">
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Chaiwat Khongmueng">
+<meta property="og:description" content="ETD Engineer at National Power Supply (NPS), Double A Power.">
+<meta property="og:url" content="https://chaiwatgo.com/">
+<meta name="theme-color" content="#E3E6E1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23E3E6E1'/%3E%3Cpath d='M16 0v8M16 24v8' stroke='%23000' stroke-width='3'/%3E%3Crect x='8' y='8' width='16' height='16' fill='%23C8102E'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/latin-400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow@5/latin-500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5/latin-600.css">
+<style>
+  /*
+    The page is drawn as a single-line diagram:
+    the name feeds a transformer, the transformer feeds a busbar,
+    and each fact about Chaiwat hangs off the bus as a feeder with its own breaker.
+    Red filled square = breaker closed (energised). Green outline = breaker open.
+  */
+  :root {
+    --paper: #E3E6E1;
+    --ink: #000;
+    --muted: #555A54;
+    --live: #C8102E;
+    --open: #1E7B3C;
+    --dead: #9BA198;
+    --wire: 2px;
+    --bus: 4px;
+    --cb: 16px;
+    --dir: to bottom;
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    font-family: "Barlow", "Helvetica Neue", Arial, sans-serif;
+    font-size: 1.125rem;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection { background: var(--ink); color: var(--paper); }
+
+  .sheet {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: clamp(2.5rem, 9vh, 6.5rem) clamp(1.5rem, 5vw, 3.5rem) 1.75rem;
+  }
+
+  /* Name: the source */
+  h1 {
+    font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+    font-weight: 600;
+    font-size: clamp(3.5rem, 17vw, 10.5rem);
+    line-height: 0.86;
+    letter-spacing: -0.015em;
+  }
+  h1 span { display: block; }
+
+  /* Incoming line with transformer */
+  .incoming {
+    position: relative;
+    height: clamp(6rem, 14vh, 8.5rem);
+    margin-top: clamp(2rem, 5vh, 3.25rem);
+  }
+  .incoming::before {
+    content: "";
+    position: absolute;
+    left: 1px;
+    top: 0;
+    bottom: 0;
+    width: var(--wire);
+    background: var(--ink);
+  }
+  .tx {
+    position: absolute;
+    left: -10px;
+    top: 50%;
+    width: 24px;
+    height: 36px;
+    transform: translateY(-50%);
+    background: var(--paper);
+    overflow: visible;
+  }
+
+  /* Busbar and feeders */
+  .feeders {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    column-gap: 1.5rem;
+    padding: 0 0 0 clamp(2rem, 5vw, 5.5rem);
+    border-top: var(--bus) solid var(--ink);
+  }
+
+  .feeder {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .wire {
+    display: block;
+    flex: none;
+    width: var(--wire);
+    height: 2.25rem;
+    margin-left: calc((var(--cb) - var(--wire)) / 2);
+    background: var(--ink);
+  }
+
+  .wire--load {
+    position: relative;
+    height: 3.25rem;
+  }
+  /* Load arrow at the end of each feeder */
+  .wire--load::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 8px solid var(--ink);
+    transform: translateX(-50%);
+  }
+
+  .cb {
+    position: relative;
+    flex: none;
+    width: var(--cb);
+    height: var(--cb);
+    padding: 0;
+    border: 2px solid var(--live);
+    border-radius: 0;
+    background: var(--live);
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+  /* Bigger touch target than the symbol itself */
+  .cb::before {
+    content: "";
+    position: absolute;
+    inset: -14px;
+  }
+  .cb:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
+  }
+
+  .load {
+    margin-top: 1.25rem;
+    transition: opacity 0.2s;
+  }
+  .tag {
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .val {
+    margin-top: 0.2rem;
+    font-weight: 500;
+    font-size: clamp(1.25rem, 0.75rem + 0.8vw, 1.375rem);
+    line-height: 1.28;
+  }
+  .val span { display: block; }
+  .val a {
+    color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+  }
+
+  /* Open breaker: feeder de-energised */
+  .feeder.is-open .cb {
+    background: transparent;
+    border-color: var(--open);
+  }
+  .feeder.is-open .wire--load {
+    background: repeating-linear-gradient(var(--dir), var(--dead) 0 4px, transparent 4px 8px);
+  }
+  .feeder.is-open .wire--load::after { border-top-color: var(--dead); }
+  .feeder.is-open .load { opacity: 0.4; }
+
+  /* Drawing notes */
+  .notes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin-top: auto;
+    padding-top: clamp(3rem, 10vh, 6rem);
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  /* Phones and portrait tablets: the bus runs down the left edge and feeders branch to the right */
+  @media (max-width: 56rem) {
+    :root { --dir: to right; }
+
+    .feeders {
+      display: block;
+      padding: 0;
+      border-top: 0;
+    }
+
+    .feeder {
+      position: relative;
+      flex-direction: row;
+      padding-bottom: 2.25rem;
+    }
+    .feeder::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: var(--bus);
+      background: var(--ink);
+    }
+    .feeder:last-child { padding-bottom: 0; }
+    .feeder:last-child::before {
+      bottom: auto;
+      height: calc(var(--cb) / 2 + 1px);
+    }
+
+    .wire {
+      width: 1.75rem;
+      height: var(--wire);
+      margin: calc((var(--cb) - var(--wire)) / 2) 0 0;
+    }
+    .wire--load { width: 1.25rem; height: var(--wire); }
+    .wire--load::after {
+      left: 100%;
+      top: 50%;
+      transform: translateY(-50%) rotate(-90deg);
+      transform-origin: center;
+    }
+
+    .load { margin: -0.2rem 0 0 1rem; }
+    .val { font-size: 1.25rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cb, .load { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <main class="sheet">
+    <h1><span>Chaiwat</span> <span>Khongmueng</span></h1>
+
+    <div class="incoming" aria-hidden="true">
+      <svg class="tx" viewBox="0 0 24 36" fill="none" stroke="#000" stroke-width="2">
+        <circle cx="12" cy="11" r="10"/>
+        <circle cx="12" cy="25" r="10"/>
+      </svg>
+    </div>
+
+    <ul class="feeders">
+      <li class="feeder">
+        <span class="wire" aria-hidden="true"></span>
+        <button class="cb" type="button" aria-pressed="true" aria-label="Role breaker"></button>
+        <span class="wire wire--load" aria-hidden="true"></span>
+        <div class="load">
+          <p class="tag">Role</p>
+          <p class="val">ETD Engineer</p>
+        </div>
+      </li>
+
+      <li class="feeder">
+        <span class="wire" aria-hidden="true"></span>
+        <button class="cb" type="button" aria-pressed="true" aria-label="Work breaker"></button>
+        <span class="wire wire--load" aria-hidden="true"></span>
+        <div class="load">
+          <p class="tag">Works at</p>
+          <p class="val"><span>National Power Supply (NPS)</span> <span>Double A Power</span></p>
+        </div>
+      </li>
+
+      <li class="feeder">
+        <span class="wire" aria-hidden="true"></span>
+        <button class="cb" type="button" aria-pressed="true" aria-label="Education breaker"></button>
+        <span class="wire wire--load" aria-hidden="true"></span>
+        <div class="load">
+          <p class="tag">Studied</p>
+          <p class="val"><span>Electrical Engineering</span> <span>Chiang Mai University</span></p>
+        </div>
+      </li>
+
+      <!--
+        To add another feeder (for example contact details), copy one <li class="feeder"> block above,
+        paste it here, and change the text. A link looks like this:
+        <p class="val"><a href="mailto:you@example.com">you@example.com</a></p>
+      -->
+    </ul>
+
+    <footer class="notes">
+      <p>Breakers shown closed. Select one to open it.</p>
+      <p>&copy; <span id="year">2026</span> Chaiwat Khongmueng</p>
+    </footer>
+  </main>
+
+<script>
+  document.querySelectorAll('.cb').forEach(function (cb) {
+    cb.addEventListener('click', function () {
+      var closed = cb.getAttribute('aria-pressed') === 'true';
+      cb.setAttribute('aria-pressed', String(!closed));
+      cb.closest('.feeder').classList.toggle('is-open', closed);
+    });
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
